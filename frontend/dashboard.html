@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>ERP • Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Ícones para a lupa e lixeira -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link href="./css/styles.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold">ERP</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div id="nav" class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a data-view="clientes" class="nav-link active">Clientes</a></li>
+        <li class="nav-item"><a data-view="produtos" class="nav-link">Produtos</a></li>
+        <li class="nav-item"><a data-view="pedidos" class="nav-link">Pedidos</a></li>
+        <li class="nav-item"><a data-view="faturas" class="nav-link">Faturas</a></li>
+      </ul>
+      <div class="d-flex gap-2">
+        <span id="userInfo" class="navbar-text small text-muted"></span>
+        <button id="btnSair" class="btn btn-outline-danger btn-sm">Sair</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <!-- ========= CLIENTES ========= -->
+  <section id="view-clientes" class="view">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 m-0">Clientes</h2>
+      <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalCliente">Novo Cliente</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>ID</th><th>Nome</th><th>Email</th></tr></thead>
+        <tbody id="tblClientes"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========= PRODUTOS ========= -->
+  <section id="view-produtos" class="view d-none">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 m-0">Produtos</h2>
+      <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalProduto">Novo Produto</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>ID</th><th>Nome</th><th>Preço</th><th>Qtd</th><th>Qtd Mín</th></tr></thead>
+        <tbody id="tblProdutos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========= PEDIDOS ========= -->
+  <section id="view-pedidos" class="view d-none">
+    <h2 class="h5 mb-3">Criar Pedido</h2>
+
+    <div class="row g-2">
+      <div class="col-12 col-md-4">
+        <label class="form-label">Cliente</label>
+        <input id="pedidoClienteId" class="form-control" list="clientesList" placeholder="Digite para buscar cliente">
+        <div class="form-text">Selecione um cliente; o valor salvo é o ID.</div>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <button id="btnAddItem" class="btn btn-outline-secondary btn-sm">Adicionar Item</button>
+      <div id="itensPedido" class="mt-2"></div>
+    </div>
+
+    <div class="mt-3 d-flex gap-2">
+      <button id="btnCriarPedido" class="btn btn-primary">Emitir Pedido</button>
+      <span id="pedidoMsg" class="text-success small"></span>
+    </div>
+
+    <hr class="my-4">
+    <h2 class="h6">Pedidos Recentes</h2>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr><th>ID</th><th>Cliente</th><th>Total</th><th>Status</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="tblPedidos"></tbody>
+      </table>
+    </div>
+
+    <datalist id="clientesList"></datalist>
+    <datalist id="produtosList"></datalist>
+  </section>
+
+  <!-- ========= FATURAS ========= -->
+  <section id="view-faturas" class="view d-none">
+    <h2 class="h5 mb-3">Faturas</h2>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>ID</th><th>Pedido</th><th>Cliente</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="tblFaturas"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Modal Novo Cliente ===== -->
+<div class="modal fade" id="modalCliente" tabindex="-1">
+  <div class="modal-dialog">
+    <form id="formCliente" class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Novo Cliente</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label">Nome</label><input id="cliNome" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Email</label><input id="cliEmail" type="email" class="form-control" required></div>
+        <div id="cliMsg" class="small text-danger"></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Modal Novo Produto ===== -->
+<div class="modal fade" id="modalProduto" tabindex="-1">
+  <div class="modal-dialog">
+    <form id="formProduto" class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Novo Produto</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Nome</label><input id="prdNome" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Descrição</label><input id="prdDesc" class="form-control"></div>
+        <div class="mb-2"><label class="form-label">Preço</label><input id="prdPreco" type="number" step="0.01" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Quantidade</label><input id="prdQtd" type="number" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Qtd Mín</label><input id="prdMin" type="number" class="form-control" value="0"></div>
+        <div id="prdMsg" class="small text-danger"></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Modal Detalhes do Pedido (abre na lupa) ===== -->
+<div class="modal fade" id="modalPedido" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="pedidoTitulo" class="modal-title">Pedido</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Produto</th>
+                <th class="text-end">Preço</th>
+                <th class="text-end">Qtd</th>
+                <th class="text-end">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="tblItensPedido"></tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-end">
+          <div class="fw-semibold">Total: <span id="pedidoTotal">R$ 0,00</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="./js/api.js"></script>
+<script type="module" src="./js/auth.js"></script>
+<script type="module" src="./js/dashboard.js"></script>
+<script type="module" src="./js/clientes.js"></script>
+<script type="module" src="./js/produtos.js"></script>
+<script type="module" src="./js/pedidos.js"></script>
+<script type="module" src="./js/faturas.js"></script>
+</body>
+</html>

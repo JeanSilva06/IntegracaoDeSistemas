@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>ERP • Login</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-top {
+      width: 180px;
+      height: auto;
+      margin-bottom: 30px;
+      user-select: none;
+    }
+
+    .card {
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <!-- 🖼️ Logo no topo -->
+  <img src="./assents/img/logo_erp.png" alt="Logo ERP" class="logo-top">
+
+
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-11 col-sm-8 col-md-5 col-lg-4">
+        <div class="card">
+          <div class="card-body p-4">
+            <h1 class="h4 mb-3 text-center fw-semibold">Entrar no ERP</h1>
+
+            <form id="formLogin">
+              <div class="mb-3">
+                <label class="form-label">Usuário</label>
+                <input id="usuario" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Senha</label>
+                <input id="senha" type="password" class="form-control" required>
+              </div>
+              <button class="btn btn-primary w-100" type="submit">Entrar</button>
+            </form>
+
+            <div id="msg" class="text-danger small mt-3 text-center"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+  const API = 'http://localhost:3000';
+
+  async function login(usuario, senha){
+    const r = await fetch(`${API}/auth/login`, {
+      method:'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({usuario, senha})
+    });
+    if(!r.ok) throw new Error('Usuário ou senha inválidos');
+    return r.json();
+  }
+
+  document.getElementById('formLogin').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const usuario = document.getElementById('usuario').value.trim();
+    const senha   = document.getElementById('senha').value.trim();
+    const msg = document.getElementById('msg');
+    msg.textContent = '';
+    try{
+      const data = await login(usuario, senha);
+      localStorage.setItem('erp_token', data.token);
+      localStorage.setItem('erp_user', JSON.stringify({ id:data.id, nome:data.nome, perfil:data.perfil }));
+      window.location.href = 'dashboard.html';
+    }catch(err){
+      msg.textContent = err.message || 'Falha no login';
+    }
+  });
+</script>
+</body>
+</html>
